@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../database/user.db"
+}
+
+
+model Profile {
+  id              Int         @id @default(autoincrement())
+  name            String
+  email           String      @unique
+  dob             String
+  gender          String
+  password        String?
+  tourguide       Boolean     @default(false)
+  isPremium       Boolean     @default(false)
+  sessionId       String?     @unique
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  sessions        Session[]
+  preferences     Preference?
+  messages        Message[]
+  streak          Streak[]
+  user_activity   UserActivity[]
+  chat_sessions   ChatSession[]
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  profile    Profile  @relation(fields: [userId], references: [id])
+  sessionId  String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  ipAddress  String?
+  deviceType String?
+  osInfo     String?
+}
+
+model Preference {
+  id        Int      @id @default(autoincrement())
+  userId    Int       @unique
+  profile   Profile  @relation(fields: [userId], references: [id])
+  theme     Int     @default(1)
+  voice     String  @default("female")
+  pledge    Int?
+  wantPremium Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// model admin {
+//   id        Int      @id @default(autoincrement())
+//   name      String
+//   email     String   @unique
+//   password  String
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+// }
+
+
+model Message {
+  id                      Int          @id @default(autoincrement())
+  prompt                  String
+  response                String
+  session_id              String
+  chat_session_id         Int
+  created_at              DateTime      @default(now())
+  session                 Profile       @relation(fields: [session_id], references: [sessionId], onDelete: Cascade)
+  chatSession             ChatSession?  @relation(fields: [chat_session_id], references: [id])
+
+  @@index([session_id])
+  @@index([chat_session_id])
+}
+
+model ChatSession {
+  id                      Int         @id @default(autoincrement())
+  start_time              DateTime    @default(now())
+  end_time                DateTime    @updatedAt
+  total_chats             Int
+  session_id              String
+  session                 Profile     @relation(fields: [session_id], references: [sessionId], onDelete: Cascade)
+  messages                Message[]
+}
+
+model Streak {
+  id           Int       @id @default(autoincrement())
+  user_id      Int
+  streak_count Int       // Total number of days in the streak
+  is_active    Boolean
+  start_date   DateTime  @default(now())
+  last_chat_time DateTime
+  user         Profile   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, start_date, last_chat_time]) // Optimized for streak queries
+}
+
+model UserActivity {
+  id           Int       @id @default(autoincrement())
+  user_id      Int
+  action       String    // "premium_user_login", "user_login", "sign_up", "message_sent", "preference_changed"
+  timestamp    DateTime  @default(now())
+  user         Profile   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}

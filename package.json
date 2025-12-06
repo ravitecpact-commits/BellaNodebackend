@@ -1,0 +1,48 @@
+{
+  "name": "bellabackend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon app.js",
+    "start": "node app.js",
+    "prisma:setup": "npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev --name init",
+    "prisma:seed": "npx prisma db seed",
+    "prisma:reset": "truncate -s 0 ./database/user.db && npm run prisma:migrate",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "author": "Abhishek",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.1.0",
+    "axios": "^1.7.7",
+    "bad-words": "^3.0.4",
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "events": "^3.3.0",
+    "express": "^4.21.0",
+    "express-ws": "^5.0.2",
+    "geoip-lite": "^1.4.10",
+    "jsonwebtoken": "^9.0.2",
+    "loadsh": "^0.0.4",
+    "markdown-to-txt": "^2.0.1",
+    "node-fetch": "^2.7.0",
+    "nodemon": "^3.1.4",
+    "remove-markdown": "^0.6.0",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "useragent": "^2.3.0",
+    "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "prisma": "^6.1.0"
+  }
+}

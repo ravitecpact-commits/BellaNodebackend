@@ -1,0 +1,13 @@
+node_modules
+user.db
+
+migrations
+
+.env
+
+public/
+
+user.db
+schema.txt
+robot.txt
+test.js

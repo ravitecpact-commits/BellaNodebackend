@@ -1,0 +1,654 @@
+{
+  "info": {
+    "name": "Bella Backend API",
+    "description": "Complete API collection for Bella Backend application with all endpoints for authentication, conversation, preferences, analytics, and voice services",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "bella-backend"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9020/newbackend/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Check Authentication",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/check-auth",
+              "host": ["{{base_url}}"],
+              "path": ["check-auth"]
+            },
+            "description": "Verify user authentication status and retrieve authenticated user details"
+          }
+        },
+        {
+          "name": "Create Profile (Non-Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    pm.collectionVariables.set('sessionId', jsonData.sessionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"name\": \"John Doe\",\n  \"dob\": \"1990-01-01\",\n  \"gender\": \"male\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/create-profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "create-profile"]
+            },
+            "description": "Create a user profile without password (for non-premium users). Requires age verification (18+)."
+          }
+        },
+        {
+          "name": "Signup (Premium - With Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    pm.collectionVariables.set('sessionId', jsonData.sessionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"premium@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"name\": \"Jane Smith\",\n  \"dob\": \"1995-05-15\",\n  \"gender\": \"female\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "signup"]
+            },
+            "description": "Create a premium user account with password protection. Requires age verification (18+)."
+          }
+        },
+        {
+          "name": "Login (Premium)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    pm.collectionVariables.set('sessionId', jsonData.sessionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"premium@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login for premium users with email and password"
+          }
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"gender\": \"male\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/user/update",
+              "host": ["{{base_url}}"],
+              "path": ["user", "update"]
+            },
+            "description": "Update authenticated user profile information"
+          }
+        }
+      ],
+      "description": "Authentication and user management endpoints"
+    },
+    {
+      "name": "System & Setup",
+      "item": [
+        {
+          "name": "Auth Verification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/verification",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "verification"]
+            },
+            "description": "Verify user session and retrieve user details"
+          }
+        },
+        {
+          "name": "Setup User (Legacy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"emailid\": \"test@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/setup-user",
+              "host": ["{{base_url}}"],
+              "path": ["setup-user"]
+            },
+            "description": "Legacy user setup endpoint - creates user and system preferences"
+          }
+        },
+        {
+          "name": "Create System Preference",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"systemSetting\": {\n    \"gender\": \"female\",\n    \"role\": \"friend\",\n    \"voiceQuality\": \"high\",\n    \"chatQuality\": \"high\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/system/preference",
+              "host": ["{{base_url}}"],
+              "path": ["system", "preference"]
+            },
+            "description": "Create or update system preferences for the authenticated user"
+          }
+        },
+        {
+          "name": "Get System Preference",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/system/preference",
+              "host": ["{{base_url}}"],
+              "path": ["system", "preference"]
+            },
+            "description": "Retrieve system preferences for the authenticated user"
+          }
+        },
+        {
+          "name": "Get Available Preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/system/preference/available",
+              "host": ["{{base_url}}"],
+              "path": ["system", "preference", "available"]
+            },
+            "description": "Get list of available preference options (gender, role, quality levels)"
+          }
+        },
+        {
+          "name": "Delete System Preference",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/system/preference/:id",
+              "host": ["{{base_url}}"],
+              "path": ["system", "preference", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a system preference by ID"
+          }
+        },
+        {
+          "name": "Create Profile (Legacy)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Name\",\n  \"email\": \"user@example.com\",\n  \"gender\": \"male\",\n  \"dob\": \"1990-01-01\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/profile/create",
+              "host": ["{{base_url}}"],
+              "path": ["profile", "create"]
+            },
+            "description": "Legacy profile creation endpoint"
+          }
+        },
+        {
+          "name": "Profile Login (Legacy)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/profile/login",
+              "host": ["{{base_url}}"],
+              "path": ["profile", "login"]
+            },
+            "description": "Legacy profile login endpoint"
+          }
+        }
+      ],
+      "description": "System setup and configuration endpoints"
+    },
+    {
+      "name": "Talk to Bella",
+      "item": [
+        {
+          "name": "Talk (Text Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Hello Bella, how are you today?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/talk/text",
+              "host": ["{{base_url}}"],
+              "path": ["talk", "text"]
+            },
+            "description": "Send a text message to Bella and receive text + audio response"
+          }
+        },
+        {
+          "name": "Talk (Session Based)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"message\": \"Tell me something interesting\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/talk/session/text",
+              "host": ["{{base_url}}"],
+              "path": ["talk", "session", "text"]
+            },
+            "description": "Send a message in a session context with conversation history"
+          }
+        },
+        {
+          "name": "Talk to Bella (Main)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"message\": \"What's your advice for today?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/talk/bella",
+              "host": ["{{base_url}}"],
+              "path": ["talk", "bella"]
+            },
+            "description": "Main endpoint to talk to Bella with full tracking (includes bad word filtering, user activity logging)"
+          }
+        },
+        {
+          "name": "Talk - Bella Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"message\": \"Can you help me with something?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/talk/bella-data",
+              "host": ["{{base_url}}"],
+              "path": ["talk", "bella-data"]
+            },
+            "description": "Talk to Bella with enhanced data tracking and session management"
+          }
+        },
+        {
+          "name": "Device Session Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"device-session-123\",\n  \"message\": \"Hello from device\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/device/session/text",
+              "host": ["{{base_url}}"],
+              "path": ["device", "session", "text"]
+            },
+            "description": "Device-specific conversation endpoint (no authentication required)"
+          }
+        },
+        {
+          "name": "Give Update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"message\": \"Update on my progress\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/talk/giveupdate",
+              "host": ["{{base_url}}"],
+              "path": ["talk", "giveupdate"]
+            },
+            "description": "Send updates to Bella in conversation context"
+          }
+        }
+      ],
+      "description": "Conversation endpoints for interacting with Bella AI"
+    },
+    {
+      "name": "Preferences",
+      "item": [
+        {
+          "name": "Get Preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/preference",
+              "host": ["{{base_url}}"],
+              "path": ["preference"]
+            },
+            "description": "Retrieve user preferences (theme, voice, etc.)"
+          }
+        },
+        {
+          "name": "Update Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voice\": \"female\",\n  \"theme\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/preference/update",
+              "host": ["{{base_url}}"],
+              "path": ["preference", "update"]
+            },
+            "description": "Update user preferences. Logs activity if voice preference is changed."
+          }
+        }
+      ],
+      "description": "User preference management"
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Core Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/core-metrics",
+              "host": ["{{base_url}}"],
+              "path": ["core-metrics"]
+            },
+            "description": "Retrieve core analytics metrics"
+          }
+        },
+        {
+          "name": "Engagement Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/engagement-metrics",
+              "host": ["{{base_url}}"],
+              "path": ["engagement-metrics"]
+            },
+            "description": "Retrieve user engagement analytics"
+          }
+        },
+        {
+          "name": "Behavioural Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/behavioural-metrics",
+              "host": ["{{base_url}}"],
+              "path": ["behavioural-metrics"]
+            },
+            "description": "Retrieve behavioural analytics data"
+          }
+        },
+        {
+          "name": "Retention Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/retention-metrics",
+              "host": ["{{base_url}}"],
+              "path": ["retention-metrics"]
+            },
+            "description": "Retrieve user retention analytics"
+          }
+        },
+        {
+          "name": "User Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users-analytics",
+              "host": ["{{base_url}}"],
+              "path": ["users-analytics"]
+            },
+            "description": "Retrieve user-specific analytics data"
+          }
+        }
+      ],
+      "description": "Analytics and metrics endpoints"
+    },
+    {
+      "name": "Voice & Speech",
+      "item": [
+        {
+          "name": "Get Azure Speech Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/get-azure-speech-token",
+              "host": ["{{base_url}}"],
+              "path": ["get-azure-speech-token"]
+            },
+            "description": "Get Azure Speech-to-Text service token for client-side speech recognition"
+          }
+        }
+      ],
+      "description": "Voice and speech service endpoints"
+    },
+    {
+      "name": "Public Assets",
+      "item": [
+        {
+          "name": "Get Audio File",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/:username/:filename",
+              "host": ["{{base_url}}"],
+              "path": ["public", ":username", ":filename"],
+              "variable": [
+                {
+                  "key": "username",
+                  "value": "John Doe"
+                },
+                {
+                  "key": "filename",
+                  "value": "generated_audio_1234567890.mp3"
+                }
+              ]
+            },
+            "description": "Access generated audio files (served as static files)"
+          }
+        }
+      ],
+      "description": "Public static file access"
+    }
+  ]
+}
+
