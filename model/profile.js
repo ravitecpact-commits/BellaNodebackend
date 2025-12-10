@@ -255,13 +255,86 @@ const profile = {
 
   async getByEmail(email) {
     try {
-      const user = await prisma.profile.findUnique({ where: { email } });
-      if (!user) {
-        return { success: false, message: "User not found" };
+      if (!email) {
+        return { success: false, message: "Email is required" };
       }
-      return { success: true, user };
+
+      // Normalize email (trim and lowercase)
+      const normalizedEmail = email.trim().toLowerCase();
+      
+      console.log("[getByEmail] Searching for email in Profile table (bellapro database):", normalizedEmail);
+      console.log("[getByEmail] Database:", process.env.DATABASE_URL?.split('/').pop()?.split('?')[0] || "bellapro");
+      console.log("[getByEmail] Table: Profile");
+      console.log("[getByEmail] Column: email");
+      
+      // Query Profile table in bellapro database - verify email column
+      // This explicitly queries: SELECT * FROM "Profile" WHERE email = ?
+      let user = await prisma.profile.findUnique({ 
+        where: { email: normalizedEmail } 
+      });
+      
+      console.log("[getByEmail] Query result from Profile table:", user ? "User found" : "User not found");
+      
+      // If not found, try with original email (case-sensitive)
+      if (!user) {
+        const originalEmail = email.trim();
+        if (originalEmail !== normalizedEmail) {
+          console.log("[getByEmail] Trying original email format:", originalEmail);
+          user = await prisma.profile.findUnique({ 
+            where: { email: originalEmail } 
+          });
+        }
+      }
+      
+      // If still not found, try case-insensitive search using raw query
+      // Explicitly querying Profile table's email column in bellapro database
+      if (!user) {
+        console.log("[getByEmail] Trying case-insensitive search in Profile table...");
+        console.log("[getByEmail] Raw SQL: SELECT * FROM \"Profile\" WHERE LOWER(email) = LOWER(?)");
+        const users = await prisma.$queryRaw`
+          SELECT * FROM "Profile" WHERE LOWER(email) = LOWER(${normalizedEmail}) LIMIT 1
+        `;
+        user = users.length > 0 ? users[0] : null;
+        console.log("[getByEmail] Case-insensitive search result:", user ? "User found" : "User not found");
+      }
+      
+      if (!user) {
+        console.log("[getByEmail] Email verification failed - Email does not exist in Profile table");
+        console.log("[getByEmail] Database: bellapro, Table: Profile, Column: email");
+        console.log("[getByEmail] Searched email:", normalizedEmail);
+        // Debug: List all emails in database (for troubleshooting)
+        try {
+          const allUsers = await prisma.profile.findMany({
+            select: { email: true, id: true },
+            take: 10
+          });
+          console.log("[getByEmail] Sample emails in Profile table:", allUsers.map(u => u.email));
+        } catch (debugError) {
+          console.log("[getByEmail] Could not fetch sample emails:", debugError.message);
+        }
+        return { 
+          success: false, 
+          emailExists: false, // Explicitly return false
+          message: "Email not found in Profile table" 
+        };
+      }
+      
+      console.log("[getByEmail] Email verification successful - Email exists in Profile table");
+      console.log("[getByEmail] Database: bellapro, Table: Profile, Column: email");
+      console.log("[getByEmail] User found:", { 
+        id: user.id, 
+        email: user.email, 
+        name: user.name 
+      });
+      return { 
+        success: true, 
+        emailExists: true, // Explicitly return true
+        user 
+      };
     } catch (error) {
-      console.error("Error occurred in profile retrieval:", error.message);
+      console.error("[getByEmail] Error occurred:", error.message);
+      console.error("[getByEmail] Error code:", error.code);
+      console.error("[getByEmail] Error stack:", error.stack);
       return { success: false, message: "An error occurred", error: error.message };
     }
   },

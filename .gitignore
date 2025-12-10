@@ -1,13 +1,25 @@
 node_modules
-user.db
 
-migrations
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+database/*.db
 
+# Environment files
 .env
+.env.local
+.env.production
 
+# Logs
+logs/
+*.log
+
+# Public files
 public/
 
-user.db
+# Other
 schema.txt
 robot.txt
 test.js
+.DS_Store

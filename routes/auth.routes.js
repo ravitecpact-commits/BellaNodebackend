@@ -184,37 +184,110 @@ function Authentication(app) {
     }
   });
 
-  //   LOGIN PASSWORD
+  //   LOGIN (Email Only - No Password Required)
   app.post("/auth/login", async function (request, response) {
     try {
-      const { email, password } = await reqBody(request);
-      if (!email || !password) {
+      const { email } = await reqBody(request);
+      
+      // Validate email
+      if (!email) {
         return response.status(400).json({
-          message: "Please fill in all fields",
+          success: false,
+          message: "Email is required",
+          error: "EMAIL_REQUIRED",
+          shouldShowToast: true, // Frontend can use this to show toast
         });
       }
-      const user = await profile.login(email, password);
-      console.log(user)
-      if (user.success == false) {
-        return response.status(400).json({
-            success: false,
-            message: user.message
-            });
-            }
-        
-      await UserActivity.logUserActivity(user.user.id, "premium_user_login");
-      const token = generateJWT(user.user, "30d");
-    //   const sessionId = v4();
-    //   const update = await profile.update({ sessionId }, user.user.id);
+
+      // Normalize email (trim and lowercase)
+      const normalizedEmail = email.trim().toLowerCase();
+      console.log("Login attempt for email:", normalizedEmail);
+      console.log("Verifying email against Profile table in bellapro database...");
+
+      // Get user by email from Profile table in bellapro database
+      // This explicitly queries the Profile table's email column
+      const existingProfile = await profile.getByEmail(normalizedEmail);
+      
+      console.log("Profile lookup result from Profile table:", {
+        success: existingProfile.success,
+        hasUser: !!existingProfile.user,
+        userId: existingProfile.user?.id,
+        email: existingProfile.user?.email,
+        database: "bellapro",
+        table: "Profile"
+      });
+
+      // Check if email exists in Profile table's email column
+      // Returns true if email exists, false if not found
+      if (!existingProfile.success || !existingProfile.user) {
+        console.log("Email verification failed - Email not found in Profile table:", normalizedEmail);
+        console.log("Database: bellapro, Table: Profile, Column: email");
+        return response.status(404).json({
+          success: false,
+          emailExists: false, // Explicitly return false for email existence
+          message: "User not found. Please sign up to create an account.",
+          error: "USER_NOT_FOUND",
+          shouldShowToast: true, // Frontend can use this to show toast
+        });
+      }
+
+      const user = existingProfile.user;
+
+      // Ensure sessionId exists, create one if it doesn't
+      let sessionId = user.sessionId;
+      if (!sessionId) {
+        sessionId = v4();
+        await profile.update(user.id, { sessionId });
+        console.log("Created new sessionId for user:", user.id);
+      }
+
+      // Log user activity
+      try {
+        if (user.password) {
+          await UserActivity.logUserActivity(user.id, "premium_user_login");
+        } else {
+          await UserActivity.logUserActivity(user.id, "user_login");
+        }
+      } catch (activityError) {
+        console.log("Error logging activity (non-critical):", activityError.message);
+        // Continue even if activity logging fails
+      }
+
+      // Generate JWT token
+      const token = generateJWT(user, "30d");
+
+      console.log("Email verification successful - Email exists in Profile table");
+      console.log("Database: bellapro, Table: Profile, Column: email");
+      console.log("Login successful for user:", user.id, user.email);
+
       return response.status(200).json({
-        message: "User logged in successfully",
-        user: user.user,
+        success: true,
+        emailExists: true, // Explicitly return true for email existence
+        message: "Login successful",
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          gender: user.gender,
+          dob: user.dob,
+          isPremium: user.isPremium,
+          tourguide: user.tourguide,
+          sessionId: sessionId,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt
+        },
         token,
-        sessionId: user.user.sessionId
+        sessionId: sessionId,
+        redirectUrl: "/home", // Frontend should redirect to this URL
+        shouldRedirect: true // Frontend can use this flag to redirect
       });
     } catch (error) {
+      console.error("Error occurred during login:", error.message);
+      console.error("Error stack:", error.stack);
       return response.status(500).json({
+        success: false,
         message: "Internal Server Error",
+        error: error.message
       });
     }
   });

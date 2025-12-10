@@ -10,7 +10,9 @@
     "prisma:generate": "npx prisma generate",
     "prisma:migrate": "npx prisma migrate dev --name init",
     "prisma:seed": "npx prisma db seed",
-    "prisma:reset": "truncate -s 0 ./database/user.db && npm run prisma:migrate",
+    "prisma:reset": "npx prisma migrate reset --force",
+    "db:setup": "node setup-local-database.js",
+    "db:test": "node test-db-connection.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "prisma": {
@@ -19,7 +21,7 @@
   "author": "Abhishek",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "^6.1.0",
+    "@prisma/client": "^6.19.0",
     "axios": "^1.7.7",
     "bad-words": "^3.0.4",
     "bcrypt": "^5.1.1",
@@ -36,13 +38,16 @@
     "markdown-to-txt": "^2.0.1",
     "node-fetch": "^2.7.0",
     "nodemon": "^3.1.4",
+    "pg": "^8.16.3",
     "remove-markdown": "^0.6.0",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^5.1.7",
     "useragent": "^2.3.0",
     "uuid": "^11.0.3"
   },
   "devDependencies": {
-    "prisma": "^6.1.0"
+    "prisma": "^6.19.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
   }
 }

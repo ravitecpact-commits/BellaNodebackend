@@ -9,6 +9,9 @@ const cors = require("cors");
 const path = require("path")
 const port = process.env.PORT;
 
+// IMPORT DATABASE INITIALIZATION
+const { initializeDatabaseSync } = require("./utils/db-init");
+
 // IMPORT FILESYSTEM
 const { System } = require("./routes/system.routes");
 const { Talk2Bella } =  require("./routes/talk.routes")
@@ -41,7 +44,26 @@ Preference(appRouter)
 AnalyticsRoutes(appRouter)
 AzureSpeechToText(appRouter)
 
-// LISTENING START OF THE PROGRAM
-app.listen(port, () => {
-    console.log("Centralized server is started in the port number", port)
-})
+// INITIALIZE DATABASE - Auto-create tables if they don't exist
+async function startServer() {
+    try {
+        console.log("🔍 Initializing database...");
+        const dbInitialized = await initializeDatabaseSync();
+        
+        if (!dbInitialized) {
+            console.error("❌ Database initialization failed. Server will not start.");
+            process.exit(1);
+        }
+        
+        // LISTENING START OF THE PROGRAM
+        app.listen(port, () => {
+            console.log("Centralized server is started in the port number", port)
+        })
+    } catch (error) {
+        console.error("❌ Failed to start server:", error);
+        process.exit(1);
+    }
+}
+
+// Start the server
+startServer();

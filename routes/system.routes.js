@@ -333,8 +333,8 @@ function System(app) {
         })
       );
 
-      const { success: prefSuccess, preference: pref } = await preference.getbyId(
-        user.id,
+      const { success: prefSuccess, preference: pref } = await preference.get(
+        user.id
       )
       console.log(pref)
       return res.status(200).json({

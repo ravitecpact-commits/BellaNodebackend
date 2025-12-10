@@ -296,7 +296,7 @@ function Talk2Bella(app) {
       const customFilter = new Filter({ placeHolder: "" });
       let msg = customFilter.clean(message).trim();
 
-      const { success, preference: pref } = await preference.getbyId(user.id);
+      const { success, preference: pref } = await preference.get(user.id);
 
       console.log({ pref });
 
